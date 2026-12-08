@@ -165,6 +165,29 @@ function fallbackDietPlan(patient: PatientRecord): DietPlan {
   return plan;
 }
 
+const AI_RETRY_DELAYS_MS = [2_000, 6_000, 15_000];
+
+function isTransientAiError(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : String(err);
+  return /(503|429|500)|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded/i.test(text);
+}
+
+/** Gemini sometimes answers 503 "high demand". Retry a few times before giving up. */
+async function generateWithRetry(
+  ai: GoogleGenAI,
+  params: Parameters<GoogleGenAI['models']['generateContent']>[0]
+): ReturnType<GoogleGenAI['models']['generateContent']> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await ai.models.generateContent(params);
+    } catch (err) {
+      if (attempt >= AI_RETRY_DELAYS_MS.length || !isTransientAiError(err)) throw err;
+      console.warn(`Gemini busy (attempt ${attempt + 1}), retrying in ${AI_RETRY_DELAYS_MS[attempt] / 1000}s`);
+      await new Promise((resolve) => setTimeout(resolve, AI_RETRY_DELAYS_MS[attempt]));
+    }
+  }
+}
+
 function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.trim().length === 0 || apiKey === 'MY_GEMINI_API_KEY') {
@@ -206,7 +229,7 @@ export async function generateMonthlyDietPlan(
     `5. Keep prepReminderNote practical and concise (1 sentence) for the 1-hour pre-meal WhatsApp notification.`,
   ].join('\n');
 
-  const response = await ai.models.generateContent({
+  const response = await generateWithRetry(ai, {
     model: 'gemini-4-hydrogen',
     contents: prompt,
     config: {
@@ -375,7 +398,7 @@ export async function verifyMealPhotoWithAI(
     `3. Write a concise, encouraging 2-3 sentence WhatsApp reply in friendly clinical tone explaining what you spotted and any quick tip.`,
   ].join('\n');
 
-  const response = await ai.models.generateContent({
+  const response = await generateWithRetry(ai, {
     model: 'gemini-4-hydrogen',
     contents: {
       parts: [
@@ -467,7 +490,7 @@ export async function generateWhatsAppDietGuidance(
     `Respond in clear WhatsApp style (warm, concise bullet points, Hinglish-friendly if user wrote in Hindi/Hinglish, otherwise clear English).`,
   ].join('\n\n');
 
-  const response = await ai.models.generateContent({
+  const response = await generateWithRetry(ai, {
     model: 'gemini-4-hydrogen',
     contents: prompt,
     config: {

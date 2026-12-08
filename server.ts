@@ -78,6 +78,41 @@ function getEnvAdminPasscode(): string | null {
   return val && val.length > 0 ? val : null;
 }
 
+const ASSET_LINKS = [
+  {
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: {
+      namespace: 'android_app',
+      package_name: 'com.onrender.fittrack_u94t.twa',
+      sha256_cert_fingerprints: [
+        'D7:E9:43:A9:B7:AF:A3:C1:BC:E6:D0:97:F7:36:1C:BA:96:2A:EB:D3:7F:13:23:63:9A:B6:CA:E3:10:78:58:58',
+      ],
+    },
+  },
+];
+
+const PLAN_RETRY_DELAY_MS = 3 * 60 * 1000;
+const PLAN_RETRY_MAX_ATTEMPTS = 6;
+
+/** Retries a failed AI plan in the background, then sends it to the dietician for approval. */
+function schedulePlanRetry(patientId: string, doctorId: string, attempt: number): void {
+  setTimeout(async () => {
+    const store = getStore();
+    const patient = store.patients.find((p) => p.id === patientId);
+    const doctor = store.doctors.find((d) => d.id === doctorId);
+    if (!patient || !doctor || patient.dietPlan) return;
+    try {
+      patient.dietPlan = await generateMonthlyDietPlan(patient, doctor.doctorName, doctor.clinicName);
+      saveStore();
+      console.log(`AI plan for ${patient.patientCode} created on retry ${attempt}.`);
+      await sendPlanForReview(patient, doctor);
+    } catch (err) {
+      console.error(`AI plan retry ${attempt} for ${patient.patientCode} failed:`, err instanceof Error ? err.message : err);
+      if (attempt < PLAN_RETRY_MAX_ATTEMPTS) schedulePlanRetry(patientId, doctorId, attempt + 1);
+    }
+  }, PLAN_RETRY_DELAY_MS);
+}
+
 async function startServer(): Promise<void> {
   await initStore();
   void ensureWelcomeTemplate();
@@ -642,7 +677,10 @@ async function startServer(): Promise<void> {
       saveStore();
       await sendPlanForReview(patient, doctor);
     } catch (err) {
-      aiError = err instanceof Error ? err.message : 'Failed to generate AI diet plan.';
+      console.error(`AI plan for ${patient.patientCode} failed:`, err instanceof Error ? err.message : err);
+      aiError =
+        'AI abhi busy hai. Diet plan agle kuch minute mein apne aap ban jayega aur dietician ko WhatsApp pe chala jayega.';
+      schedulePlanRetry(patient.id, doctor.id, 1);
     }
 
     res.status(201).json({ patient, welcomeMessage, aiError });
@@ -1500,6 +1538,11 @@ async function startServer(): Promise<void> {
   // ---------------------------------------------------------------------------
   // Vite Middleware (Dev) or Static Serve (Prod)
   // ---------------------------------------------------------------------------
+  // Android app (TWA) verifies the site with this file; then it opens full screen without the URL bar.
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    res.json(ASSET_LINKS);
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
