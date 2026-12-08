@@ -541,7 +541,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <button
               onClick={() =>
                 handleCopyCredentials(
-                  `FitTrack Dietician Login\nClinic: ${lastIssuedCredentials.clinicName}\nDoctor ID: ${lastIssuedCredentials.doctorCode}\nPassword: ${lastIssuedCredentials.password}`,
+                  `Nutriz Dietician Login\nClinic: ${lastIssuedCredentials.clinicName}\nDoctor ID: ${lastIssuedCredentials.doctorCode}\nPassword: ${lastIssuedCredentials.password}`,
                   'handoff'
                 )
               }
@@ -747,7 +747,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <Building2 className="w-8 h-8 text-slate-400 mx-auto" />
             <div className="text-sm font-medium text-slate-900">No clinics onboarded yet</div>
             <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Add your first clinic and doctor to generate their FitTrack ID and password.
+              Add your first clinic and doctor to generate their Nutriz ID and password.
             </p>
             <button
               onClick={() => setShowAddForm(true)}
@@ -866,7 +866,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Give these webhook links to your Grok WhatsApp bot so patient texts and meal photos
-              sync directly with FitTrack.
+              sync directly with Nutriz.
             </p>
           </div>
           <button

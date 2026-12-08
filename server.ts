@@ -615,7 +615,7 @@ async function startServer(): Promise<void> {
     store.patients.push(patient);
     saveStore();
 
-    // Step 1: Immediate WhatsApp "You are connected with FitTrack" message
+    // Step 1: Immediate WhatsApp "You are connected with Nutriz" message
     const welcomeMessage = await dispatchWhatsAppMessage({
       patient,
       sender: 'system',
@@ -859,7 +859,7 @@ async function startServer(): Promise<void> {
       res.json({
         patient,
         doctorName: doctor?.doctorName ?? 'Your Doctor',
-        clinicName: doctor?.clinicName ?? 'FitTrack Clinic',
+        clinicName: doctor?.clinicName ?? 'Nutriz Clinic',
         todayLogs,
         weightHistory: patient.weightHistory,
         metrics: {
@@ -943,7 +943,7 @@ async function startServer(): Promise<void> {
 
       res.json({
         patient,
-        clinicName: doctor?.clinicName ?? 'FitTrack Clinic',
+        clinicName: doctor?.clinicName ?? 'Nutriz Clinic',
         doctorName: doctor?.doctorName ?? 'Your Doctor',
         todayLogs,
         messages,
@@ -1360,7 +1360,7 @@ async function startServer(): Promise<void> {
       if (!patient) {
         res.status(404).json({
           ok: false,
-          error: 'No connected FitTrack patient found for this WhatsApp number.',
+          error: 'No connected Nutriz patient found for this WhatsApp number.',
         });
         return;
       }
@@ -1517,7 +1517,7 @@ async function startServer(): Promise<void> {
   // localhost:PORT se connect hota hai. Jahan bind badalna ho, HOST env do.
   const HOST = process.env.HOST?.trim() || '127.0.0.1';
   app.listen(PORT, HOST, () => {
-    console.log(`FitTrack by Grok server listening on http://${HOST}:${PORT}`);
+    console.log(`Nutriz by Grok server listening on http://${HOST}:${PORT}`);
   });
 }
 
@@ -1526,6 +1526,6 @@ process.on('SIGTERM', () => {
 });
 
 startServer().catch((err) => {
-  console.error('Failed to start FitTrack server:', err);
+  console.error('Failed to start Nutriz server:', err);
   process.exit(1);
 });

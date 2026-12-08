@@ -1,7 +1,7 @@
 import { templateNameFor } from './whatsapp.ts';
 
 /**
- * Creates the patient welcome template on the FitTrack WhatsApp Business Account
+ * Creates the patient welcome template on the Nutriz WhatsApp Business Account
  * when it does not exist yet. Meta then reviews it (usually minutes to a few hours).
  */
 
@@ -11,7 +11,7 @@ const FITTRACK_WABA_ID = '1035522389402307';
 const BLOCKED_WABA_IDS = new Set(['1099378575953941', '109937857953941']);
 
 export const WELCOME_TEMPLATE_BODY =
-  'Hi {{1}}, you are now connected with {{2}} on FitTrack. ' +
+  'Hi {{1}}, you are now connected with {{2}} on Nutriz. ' +
   'Your dietician {{3}} will review your personalised diet plan. ' +
   'Package: {{4}}. Patient ID: {{5}}. ' +
   'Once the plan is approved, you will receive meal and water reminders on this number.';
@@ -36,7 +36,7 @@ export async function ensureWelcomeTemplate(): Promise<void> {
   const language = process.env.WHATSAPP_TEMPLATE_LANGUAGE?.trim() || 'en';
   if (!token || !name) return;
   if (BLOCKED_WABA_IDS.has(wabaId)) {
-    console.error(`Refusing to create templates on WABA ${wabaId}: it is not the FitTrack account.`);
+    console.error(`Refusing to create templates on WABA ${wabaId}: it is not the Nutriz account.`);
     return;
   }
   const base = `https://graph.facebook.com/${GRAPH_VERSION}/${wabaId}/message_templates`;

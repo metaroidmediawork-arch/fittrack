@@ -182,7 +182,7 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
   if (loading && !progress) {
     return (
       <div className="py-16 text-center text-sm text-slate-500">
-        Loading your FitTrack progress dashboard…
+        Loading your Nutriz progress dashboard…
       </div>
     );
   }
@@ -716,7 +716,7 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
                 My Photo-Verified Meals
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Every meal photo verified by FitTrack AI appears here and counts toward your monthly adherence.
+                Every meal photo verified by Nutriz AI appears here and counts toward your monthly adherence.
               </p>
             </div>
             <button

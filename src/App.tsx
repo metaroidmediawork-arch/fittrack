@@ -110,7 +110,7 @@ export default function App() {
                 onClick={() => openView('home')}
                 className="text-[16px] font-medium text-ink shrink-0"
               >
-                FitTrack
+                Nutriz
               </button>
 
               <nav className="hidden md:flex items-center gap-1 min-w-0" aria-label="Sections">
@@ -253,7 +253,7 @@ function Home({
   return (
     <div className="min-h-screen flex flex-col bg-canvas">
       <header className="h-12 px-5 sm:px-10 flex items-center justify-between bg-white">
-        <div className="text-[17px] font-semibold tracking-[-0.02em]">FitTrack</div>
+        <div className="text-[17px] font-semibold tracking-[-0.02em]">Nutriz</div>
         <div className="text-sm text-ink-soft">by Grok</div>
       </header>
 
@@ -304,7 +304,7 @@ function Home({
               className="w-full h-[340px] sm:h-[480px] object-cover object-[72%_72%]"
             />
           </figure>
-          <p className="mt-4 text-sm text-ink-soft">FitTrack by Grok · Grok Media Private Limited</p>
+          <p className="mt-4 text-sm text-ink-soft">Nutriz by Grok · Grok Media Private Limited</p>
         </div>
       </main>
     </div>

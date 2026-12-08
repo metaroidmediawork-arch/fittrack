@@ -1,6 +1,6 @@
 {
-  "name": "FitTrack by Grok",
-  "short_name": "FitTrack",
+  "name": "Nutriz by Grok",
+  "short_name": "Nutriz",
   "description": "Clinic diet app — doctor approves, patient closes meals on WhatsApp.",
   "start_url": "/",
   "display": "standalone",

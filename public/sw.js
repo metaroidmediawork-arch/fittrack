@@ -1,5 +1,5 @@
-// FitTrack service worker — app ko installable + offline shell deta hai.
-const CACHE = 'fittrack-v1';
+// Nutriz service worker — app ko installable + offline shell deta hai.
+const CACHE = 'nutriz-v2';
 const SHELL = ['/'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

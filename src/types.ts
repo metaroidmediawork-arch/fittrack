@@ -33,7 +33,7 @@ export interface DoctorAccount {
   /** Delivery channel or error of the last doctor welcome attempt. */
   whatsappWelcomeStatus?: string;
   whatsappWelcomeError?: string;
-  /** Last time this doctor's phone messaged the FitTrack number (opens Meta's 24-hour window). */
+  /** Last time this doctor's phone messaged the Nutriz number (opens Meta's 24-hour window). */
   whatsappLastInboundAt?: string;
 }
 

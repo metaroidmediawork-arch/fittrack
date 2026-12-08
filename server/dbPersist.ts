@@ -1,7 +1,7 @@
 import pg from 'pg';
 
 /**
- * Saves the whole FitTrack store as one JSON row in Postgres, so data survives
+ * Saves the whole Nutriz store as one JSON row in Postgres, so data survives
  * restarts on hosts whose disk is wiped (Render free plan). Turned on by DATABASE_URL.
  */
 
@@ -56,7 +56,7 @@ export function createStatePersistence(
         await ensureTable();
         await query(UPSERT_SQL, [next, STATE_ROW_ID]);
       } catch (err) {
-        logError('Failed to save FitTrack state to Postgres:', err);
+        logError('Failed to save Nutriz state to Postgres:', err);
       }
     }
   };

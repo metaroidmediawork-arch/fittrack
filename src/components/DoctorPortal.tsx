@@ -493,7 +493,7 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
                       Add New Patient & Select Monthly Package
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Adding a patient sends a WhatsApp FitTrack connection message and
+                      Adding a patient sends a WhatsApp Nutriz connection message and
                       auto-generates an AI 30-day diet plan for your approval.
                     </p>
                   </div>

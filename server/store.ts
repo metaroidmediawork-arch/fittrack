@@ -45,7 +45,7 @@ export async function initStore(): Promise<void> {
   const saved = await persistence.load();
   if (saved && typeof saved === 'object') {
     state = normalizeState(saved as Partial<DatabaseState>);
-    console.log('FitTrack state loaded from Postgres.');
+    console.log('Nutriz state loaded from Postgres.');
   } else {
     persistence.save(JSON.stringify(state));
     console.log('Postgres empty; seeded it with the current state.');
@@ -64,7 +64,7 @@ function loadFromDisk(): DatabaseState {
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
     return normalizeState(JSON.parse(raw) as Partial<DatabaseState>);
   } catch (err) {
-    console.error('Failed to read FitTrack store, starting clean:', err);
+    console.error('Failed to read Nutriz store, starting clean:', err);
     return structuredClone(EMPTY_STATE);
   }
 }
@@ -91,7 +91,7 @@ export function saveStore(): void {
     fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), 'utf-8');
     fs.renameSync(tmpFile, DB_FILE);
   } catch (err) {
-    console.error('Failed to write FitTrack store file:', err);
+    console.error('Failed to write Nutriz store file:', err);
   }
   if (persistence) persistence.save(JSON.stringify(state));
 }

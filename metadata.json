@@ -1,5 +1,5 @@
 {
-  "name": "FitTrack by Grok",
+  "name": "Nutriz by Grok",
   "description": "Clinical nutrition SaaS platform for clinics and doctors with AI monthly diet planning, doctor approvals, and photo-verified WhatsApp patient coaching.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

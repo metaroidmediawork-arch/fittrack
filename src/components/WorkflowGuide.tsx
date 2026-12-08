@@ -10,7 +10,7 @@ const FLOW_STEPS = [
     index: '01.',
     title: 'Grok Admin Provisions Clinics & Dieticians',
     detail:
-      'Grok adds clinics purchasing the FitTrack software and generates a unique Dietician ID and Password for each dietician.',
+      'Grok adds clinics purchasing the Nutriz software and generates a unique Dietician ID and Password for each dietician.',
     actionLabel: 'Open Grok Admin',
     target: 'admin' as const,
   },
@@ -26,7 +26,7 @@ const FLOW_STEPS = [
     index: '03.',
     title: 'WhatsApp Connect + Automatic AI Monthly Diet Plan',
     detail:
-      'Patient immediately gets a WhatsApp message ("You are connected with FitTrack"). Gemini AI generates a 30-day diet plan and sends it to the dietician for approval.',
+      'Patient immediately gets a WhatsApp message ("You are connected with Nutriz"). Gemini AI generates a 30-day diet plan and sends it to the dietician for approval.',
     actionLabel: 'Review Pending Plans',
     target: 'doctor' as const,
   },
@@ -34,7 +34,7 @@ const FLOW_STEPS = [
     index: '04.',
     title: 'Dietician Approval Arms 1-Hour Pre-Meal & Water Reminders',
     detail:
-      'Once approved, FitTrack dispatches the monthly plan to WhatsApp and triggers automated reminders 1 hour before every scheduled meal plus hydration alerts.',
+      'Once approved, Nutriz dispatches the monthly plan to WhatsApp and triggers automated reminders 1 hour before every scheduled meal plus hydration alerts.',
     actionLabel: 'Open WhatsApp Companion',
     target: 'whatsapp' as const,
   },

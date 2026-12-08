@@ -109,7 +109,7 @@ async function handleOneMessage(incoming: Record<string, unknown>): Promise<void
   if (!patient) {
     const doctors = store.doctors.filter((item) => item.phone && phonesMatch(item.phone, fromPhone));
     if (doctors.length > 0) {
-      // Doctor messaged the FitTrack number: this opens Meta's 24-hour window for doctor messages.
+      // Doctor messaged the Nutriz number: this opens Meta's 24-hour window for doctor messages.
       const at = new Date().toISOString();
       for (const doctor of doctors) doctor.whatsappLastInboundAt = at;
       saveStore();

@@ -189,7 +189,7 @@ export async function generateMonthlyDietPlan(
   const ai = getGeminiClient();
 
   const prompt = [
-    `Create a clinically sound, culturally realistic 30-day monthly diet plan for a FitTrack patient under ${doctorName} (${clinicName}).`,
+    `Create a clinically sound, culturally realistic 30-day monthly diet plan for a Nutriz patient under ${doctorName} (${clinicName}).`,
     `Patient Profile:`,
     `- Name: ${patient.fullName}, Age: ${patient.age}, Gender: ${patient.gender}`,
     `- Height: ${patient.heightCm} cm, Current Weight: ${patient.currentWeightKg} kg, Target Weight: ${patient.targetWeightKg} kg`,
@@ -211,7 +211,7 @@ export async function generateMonthlyDietPlan(
     contents: prompt,
     config: {
       systemInstruction:
-        'You are a senior clinical nutritionist AI assisting licensed doctors on FitTrack. Produce accurate, safe, structured monthly nutrition protocols tailored to Indian & international home-cooked meals.',
+        'You are a senior clinical nutritionist AI assisting licensed doctors on Nutriz. Produce accurate, safe, structured monthly nutrition protocols tailored to Indian & international home-cooked meals.',
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,
@@ -455,7 +455,7 @@ export async function generateWhatsAppDietGuidance(
         ? 'The patient indicated they had or are having a CHEAT DAY / CHEAT MEAL. Respond immediately without guilt: give concrete portion-control limits, hydration target, and exact dinner/next-day reset swaps aligned with their monthly plan.'
         : intent === 'eating_out'
           ? 'The patient indicated they are EATING OUT ("Bahar ja rahe hai"). Immediately give 3-4 specific restaurant/street-food ordering choices aligned with their dietary preference and medical conditions, plus what to avoid.'
-          : 'Respond helpfully as FitTrack Clinical WhatsApp Assistant. IMPORTANT: If the patient claims they ate or finished a meal without attaching a photo, remind them politely that meals are only marked Completed once they send a meal photo.';
+          : 'Respond helpfully as Nutriz Clinical WhatsApp Assistant. IMPORTANT: If the patient claims they ate or finished a meal without attaching a photo, remind them politely that meals are only marked Completed once they send a meal photo.';
 
   const prompt = [
     `Patient: ${patient.fullName} (${patient.age}y, ${patient.dietaryPreference}, Medical: ${patient.medicalConditions || 'None'})`,
@@ -472,7 +472,7 @@ export async function generateWhatsAppDietGuidance(
     contents: prompt,
     config: {
       systemInstruction:
-        'You are FitTrack AI on WhatsApp, supporting patients on doctor-approved monthly diet plans. Give fast, safe, practical nutrition advice and remind patients to send meal photos to mark meals completed.',
+        'You are Nutriz AI on WhatsApp, supporting patients on doctor-approved monthly diet plans. Give fast, safe, practical nutrition advice and remind patients to send meal photos to mark meals completed.',
       responseMimeType: 'application/json',
       responseSchema: {
         type: Type.OBJECT,

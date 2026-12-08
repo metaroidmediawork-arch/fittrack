@@ -25,12 +25,12 @@ export function firstName(fullName: string): string {
 
 /** "Dr. Sagar Madane, Madane Clinic" */
 export function signOff(doctor: Pick<DoctorAccount, 'doctorName' | 'clinicName'> | undefined): string {
-  if (!doctor) return 'Your FitTrack care team';
+  if (!doctor) return 'Your Nutriz care team';
   return `${doctor.doctorName}, ${doctor.clinicName}`;
 }
 
 function signOffBlock(doctor: Pick<DoctorAccount, 'doctorName' | 'clinicName'> | undefined): string {
-  if (!doctor) return 'Regards,\nYour FitTrack care team';
+  if (!doctor) return 'Regards,\nYour Nutriz care team';
   return `Regards,\n${doctor.doctorName}\n${doctor.clinicName}`;
 }
 
@@ -120,7 +120,7 @@ export function buildPhotoRequestText(patient: PatientRecord, log: DailyMealLog,
     '',
     `Please upload a clear photo of your *${log.slotName}* plate in this chat. Tap the camera or attachment icon below and send the photo.`,
     '',
-    'Your meal will be marked as *Completed* in your FitTrack panel as soon as the photo is received.',
+    'Your meal will be marked as *Completed* in your Nutriz panel as soon as the photo is received.',
     '',
     signOffBlock(doctor),
   ].join('\n');
@@ -180,7 +180,7 @@ export function buildDoctorWelcomeText(doctor: DoctorAccount): string {
   return [
     `Hello ${doctor.doctorName},`,
     '',
-    'Welcome to *FitTrack by Grok*. Your dietician account is now active.',
+    'Welcome to *Nutriz by Grok*. Your dietician account is now active.',
     '',
     `*Clinic:* ${doctor.clinicName}`,
     `*Dietician ID:* ${doctor.doctorCode}`,
@@ -189,7 +189,7 @@ export function buildDoctorWelcomeText(doctor: DoctorAccount): string {
     'You can now sign in to the dietician panel with this Dietician ID to add patients, review AI diet plans and track meal compliance. Patient updates for your clinic will be shared on this WhatsApp number.',
     '',
     'Regards,',
-    'FitTrack by Grok',
+    'Nutriz by Grok',
   ]
     .filter((line, index, all) => !(line === '' && all[index - 1] === ''))
     .join('\n');
@@ -203,7 +203,7 @@ export function buildPatientWelcomeText(params: {
   return [
     `Hello ${firstName(patient.fullName)},`,
     '',
-    `Welcome to *FitTrack by Grok*. You are now connected with *${doctor.clinicName}*.`,
+    `Welcome to *Nutriz by Grok*. You are now connected with *${doctor.clinicName}*.`,
     '',
     `*Doctor:* ${doctor.doctorName}`,
     `*Package:* ${patient.packageName} (Rs ${patient.packagePriceInr}/month)`,
