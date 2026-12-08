@@ -707,21 +707,18 @@ async function startServer(): Promise<void> {
       },
     });
 
-    // Step 2: Automatically generate AI Monthly Diet Plan for Doctor Approval
-    let aiError: string | null = null;
-    try {
-      const plan = await generateMonthlyDietPlan(patient, doctor.doctorName, doctor.clinicName);
-      patient.dietPlan = plan;
-      saveStore();
-      await sendPlanForReview(patient, doctor);
-    } catch (err) {
-      console.error(`AI plan for ${patient.patientCode} failed:`, err instanceof Error ? err.message : err);
-      aiError =
-        'AI abhi busy hai. Diet plan agle kuch minute mein apne aap ban jayega aur dietician ko WhatsApp pe chala jayega.';
-      schedulePlanRetry(patient.id, doctor.id, 1);
-    }
-
-    res.status(201).json({ patient, welcomeMessage, aiError });
+    // Step 2: AI plan is built in the background (it can take a minute or more), so the form returns at once.
+    res.status(201).json({ patient, welcomeMessage, aiError: null, planGenerating: true });
+    void (async () => {
+      try {
+        patient.dietPlan = await generateMonthlyDietPlan(patient, doctor.doctorName, doctor.clinicName);
+        saveStore();
+        await sendPlanForReview(patient, doctor);
+      } catch (err) {
+        console.error(`AI plan for ${patient.patientCode} failed:`, err instanceof Error ? err.message : err);
+        schedulePlanRetry(patient.id, doctor.id, 1);
+      }
+    })();
   });
 
   app.post(

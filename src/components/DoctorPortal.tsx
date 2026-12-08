@@ -194,7 +194,7 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
       setAddPatientMessage(
         res.aiError
           ? `Patient added & WhatsApp welcome sent, but AI plan needs retry: ${res.aiError}`
-          : `Patient ${res.patient.fullName} added, WhatsApp welcome sent, and AI Monthly Diet Plan is ready for your approval.`
+          : `Patient ${res.patient.fullName} added and WhatsApp welcome sent. AI diet plan is being prepared — it will appear here and on your WhatsApp in a minute or two.`
       );
     } catch (err) {
       setAddPatientError(err instanceof Error ? err.message : 'Failed to add patient.');
