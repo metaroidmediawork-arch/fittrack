@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { DoctorAccount, PatientRecord, WhatsAppMessage } from '../src/types.ts';
+import { createPgQuery, createStatePersistence, type StatePersistence } from './dbPersist.ts';
 
 export interface StoredDoctor extends DoctorAccount {
   passwordHash: string;
@@ -34,6 +35,26 @@ const EMPTY_STATE: DatabaseState = {
 };
 
 let state: DatabaseState = loadFromDisk();
+let persistence: StatePersistence | null = null;
+
+/** Loads the saved state from Postgres when DATABASE_URL is set. Call before serving requests. */
+export async function initStore(): Promise<void> {
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) return;
+  persistence = createStatePersistence(createPgQuery(url));
+  const saved = await persistence.load();
+  if (saved && typeof saved === 'object') {
+    state = normalizeState(saved as Partial<DatabaseState>);
+    console.log('FitTrack state loaded from Postgres.');
+  } else {
+    persistence.save(JSON.stringify(state));
+    console.log('Postgres empty; seeded it with the current state.');
+  }
+}
+
+export async function flushStore(): Promise<void> {
+  if (persistence) await persistence.flush();
+}
 
 function loadFromDisk(): DatabaseState {
   try {
@@ -41,8 +62,15 @@ function loadFromDisk(): DatabaseState {
       return structuredClone(EMPTY_STATE);
     }
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    const parsed = JSON.parse(raw) as Partial<DatabaseState>;
-    return {
+    return normalizeState(JSON.parse(raw) as Partial<DatabaseState>);
+  } catch (err) {
+    console.error('Failed to read FitTrack store, starting clean:', err);
+    return structuredClone(EMPTY_STATE);
+  }
+}
+
+function normalizeState(parsed: Partial<DatabaseState>): DatabaseState {
+  return {
       adminCredentialHash: parsed.adminCredentialHash ?? null,
       adminCredentialSalt: parsed.adminCredentialSalt ?? null,
       grokBotWebhookUrl: parsed.grokBotWebhookUrl ?? null,
@@ -51,20 +79,21 @@ function loadFromDisk(): DatabaseState {
       doctors: Array.isArray(parsed.doctors) ? parsed.doctors : [],
       patients: Array.isArray(parsed.patients) ? parsed.patients : [],
       whatsappMessages: Array.isArray(parsed.whatsappMessages) ? parsed.whatsappMessages : [],
-    };
-  } catch (err) {
-    console.error('Failed to read FitTrack store, starting clean:', err);
-    return structuredClone(EMPTY_STATE);
-  }
+  };
 }
 
 export function saveStore(): void {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    const tmpFile = `${DB_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), 'utf-8');
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch (err) {
+    console.error('Failed to write FitTrack store file:', err);
   }
-  const tmpFile = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), 'utf-8');
-  fs.renameSync(tmpFile, DB_FILE);
+  if (persistence) persistence.save(JSON.stringify(state));
 }
 
 export function getStore(): DatabaseState {

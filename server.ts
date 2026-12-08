@@ -46,9 +46,11 @@ import {
 import {
   diffCalendarDays,
   ensureTodayMealLogs,
+  flushStore,
   getAppTimeZone,
   getStore,
   getTodayDateStr,
+  initStore,
   sanitizeDoctor,
   saveStore,
 } from './server/store.ts';
@@ -75,6 +77,7 @@ function getEnvAdminPasscode(): string | null {
 }
 
 async function startServer(): Promise<void> {
+  await initStore();
   const app = express();
   // Tunnel/proxy ke peeche asli client IP padhne ke liye (rate-limit sahi kaam kare).
   app.set('trust proxy', true);
@@ -1536,6 +1539,10 @@ async function startServer(): Promise<void> {
     console.log(`FitTrack by Grok server listening on http://${HOST}:${PORT}`);
   });
 }
+
+process.on('SIGTERM', () => {
+  flushStore().finally(() => process.exit(0));
+});
 
 startServer().catch((err) => {
   console.error('Failed to start FitTrack server:', err);
