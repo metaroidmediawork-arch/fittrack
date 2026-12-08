@@ -79,7 +79,10 @@ export async function handleMealAnswer(params: {
 }): Promise<{ handled: boolean; action?: 'photo_requested' | 're_reminder_scheduled' | 'limit_reached' | 'already_completed'; reReminderAt?: string; mealLogId?: string }> {
   const { patient, answer } = params;
   const log = resolveMealLog(patient, params.mealLogId);
-  if (!log) return { handled: false };
+  if (!log) {
+    console.log(`Meal answer "${answer}" from ${patient.patientCode}: no reminded meal found today, treated as chat.`);
+    return { handled: false };
+  }
 
   const doctor = getStore().doctors.find((d) => d.id === patient.doctorId);
 

@@ -499,6 +499,10 @@ export async function dispatchWhatsAppMessage(params: {
     });
     channel = delivered.channel;
     deliveryError = delivered.error;
+    console.log(
+      `Outbound WhatsApp ${params.category} to ${params.patient.patientCode}: ${delivered.channel}` +
+        (delivered.error ? ` error=${delivered.error}` : '')
+    );
     metaMessageId = delivered.messageId;
     templateName = delivered.templateName;
     await deliverToGrokBotIfConfigured({

@@ -106,6 +106,12 @@ async function handleOneMessage(incoming: Record<string, unknown>): Promise<void
   const fromPhone = digitsOnly(typeof incoming.from === 'string' ? incoming.from : '');
   const store = getStore();
   const patient = store.patients.find((item) => phonesMatch(item.whatsappNumber, fromPhone));
+  const btn = readButtonReply(incoming);
+  console.log(
+    `Inbound WhatsApp ${String(incoming.type)} from ...${fromPhone.slice(-4)}` +
+      (patient ? ` (patient ${patient.patientCode})` : '') +
+      (btn ? ` button=${btn.id || btn.title}` : '')
+  );
   if (!patient) {
     const doctors = store.doctors.filter((item) => item.phone && phonesMatch(item.phone, fromPhone));
     if (doctors.length > 0) {
