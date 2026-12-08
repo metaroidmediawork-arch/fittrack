@@ -130,3 +130,44 @@ export async function logWebhookRouting(): Promise<void> {
     console.error('Webhook routing check failed:', err instanceof Error ? err.message : err);
   }
 }
+
+const FITTRACK_PHONE_NUMBER_ID = '1255839774279847';
+
+/** A phone-number webhook override beats the app URL. Point the FitTrack number's override at this server. */
+export async function ensurePhoneWebhookOverride(): Promise<void> {
+  const token = process.env.WHATSAPP_TOKEN?.trim();
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN?.trim();
+  if (!token || !phoneId || !verifyToken) return;
+  if (phoneId !== FITTRACK_PHONE_NUMBER_ID) {
+    console.error(`Refusing to change webhook override on phone ${phoneId}: not the FitTrack number.`);
+    return;
+  }
+  const callbackUrl = `${(process.env.PUBLIC_APP_URL?.trim() || DEFAULT_PUBLIC_URL).replace(/\/$/, '')}${WEBHOOK_PATH}`;
+  const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+  const base = `https://graph.facebook.com/${GRAPH_VERSION}/${phoneId}`;
+  try {
+    const current = await fetch(`${base}?fields=webhook_configuration`, { headers });
+    const info = (await current.json()) as { webhook_configuration?: { phone_number?: string } };
+    const existing = info.webhook_configuration?.phone_number;
+    if (!existing || existing === callbackUrl) {
+      console.log(`Phone webhook override: ${existing ?? 'none'} (ok)`);
+      return;
+    }
+    const updated = await fetch(base, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        webhook_configuration: { override_callback_uri: callbackUrl, verify_token: verifyToken },
+      }),
+    });
+    const result = (await updated.json()) as { success?: boolean; error?: { message?: string } };
+    console.log(
+      updated.ok && result.success
+        ? `Phone webhook override moved from ${existing} to ${callbackUrl}`
+        : `Phone webhook override update failed: ${result.error?.message ?? updated.status}`
+    );
+  } catch (err) {
+    console.error('Phone webhook override failed:', err instanceof Error ? err.message : err);
+  }
+}

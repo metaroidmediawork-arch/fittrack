@@ -17,7 +17,12 @@ import {
 } from './server/ai.ts';
 import { approveDietPlan, sendPlanForReview } from './server/planReview.ts';
 import { ensureWelcomeTemplate } from './server/templateSetup.ts';
-import { ensureWabaSubscribed, ensureWebhookSubscription, logWebhookRouting } from './server/webhookSetup.ts';
+import {
+  ensurePhoneWebhookOverride,
+  ensureWabaSubscribed,
+  ensureWebhookSubscription,
+  logWebhookRouting,
+} from './server/webhookSetup.ts';
 import { validateBody } from './server/nutritionMath.ts';
 import {
   adminLoginLimiter,
@@ -1685,6 +1690,7 @@ async function startServer(): Promise<void> {
     setTimeout(() => {
       void ensureWebhookSubscription()
         .then(() => ensureWabaSubscribed())
+        .then(() => ensurePhoneWebhookOverride())
         .then(() => logWebhookRouting());
     }, 20_000);
   });
