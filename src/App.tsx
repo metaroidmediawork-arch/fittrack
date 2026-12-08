@@ -23,19 +23,41 @@ const NAV: { id: Exclude<WorkspaceView, 'home'>; label: string }[] = [
   { id: 'flow', label: 'Workflow' },
 ];
 
+/** State kept in sessionStorage: survives a page reload, cleared when the tab is closed. */
+function useSessionState<T>(key: string, initial: T): [T, (value: T) => void] {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const raw = sessionStorage.getItem(key);
+      return raw === null ? initial : (JSON.parse(raw) as T);
+    } catch {
+      return initial;
+    }
+  });
+  const update = (next: T) => {
+    setValue(next);
+    try {
+      if (next === null || next === undefined) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      // Storage blocked (private mode): keep it in memory only.
+    }
+  };
+  return [value, update];
+}
+
 export default function App() {
-  const [view, setView] = useState<WorkspaceView>('home');
+  const [view, setView] = useSessionState<WorkspaceView>('nutriz.view', 'home');
   const [menuOpen, setMenuOpen] = useState(false);
 
-  // In-memory Bearer tokens (never persisted in localStorage/sessionStorage)
-  const [adminToken, setAdminToken] = useState<string | null>(null);
-  const [doctorToken, setDoctorToken] = useState<string | null>(null);
-  const [doctorProfile, setDoctorProfile] = useState<DoctorAccount | null>(null);
+  // Bearer tokens live in sessionStorage: a reload keeps you signed in, closing the tab signs you out.
+  const [adminToken, setAdminToken] = useSessionState<string | null>('nutriz.adminToken', null);
+  const [doctorToken, setDoctorToken] = useSessionState<string | null>('nutriz.doctorToken', null);
+  const [doctorProfile, setDoctorProfile] = useSessionState<DoctorAccount | null>('nutriz.doctorProfile', null);
   const [prefillDoctorCode, setPrefillDoctorCode] = useState<string | undefined>(undefined);
 
   const [doctorPatients, setDoctorPatients] = useState<PatientRecord[]>([]);
-  const [patientToken, setPatientToken] = useState<string | null>(null);
-  const [activePatientId, setActivePatientId] = useState<string | null>(null);
+  const [patientToken, setPatientToken] = useSessionState<string | null>('nutriz.patientToken', null);
+  const [activePatientId, setActivePatientId] = useSessionState<string | null>('nutriz.activePatientId', null);
 
   const syncDoctorPatients = async (token: string) => {
     try {

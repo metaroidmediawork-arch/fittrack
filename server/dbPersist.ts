@@ -84,7 +84,9 @@ export function createStatePersistence(
 }
 
 export function createPgQuery(connectionString: string): QueryFn {
-  const pool = new pg.Pool({ connectionString, max: 3 });
+  // pg warns that sslmode=require/prefer/verify-ca now mean verify-full; say verify-full outright.
+  const normalized = connectionString.replace(/sslmode=(require|prefer|verify-ca)/, 'sslmode=verify-full');
+  const pool = new pg.Pool({ connectionString: normalized, max: 3 });
   pool.on('error', (err) => console.error('Postgres pool error:', err));
   return async (sql, params) => {
     const result = await pool.query(sql, params);

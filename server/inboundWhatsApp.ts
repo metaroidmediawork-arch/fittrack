@@ -112,6 +112,17 @@ async function handleOneMessage(incoming: Record<string, unknown>): Promise<void
       (patient ? ` (patient ${patient.patientCode})` : '') +
       (btn ? ` button=${btn.id || btn.title}` : '')
   );
+  // Approve/Edit buttons belong to the dietician even when the same phone is also a patient (common in testing).
+  if (btn && /^plan_(approve|edit):/.test(btn.id)) {
+    const doctor = store.doctors.find((item) => item.phone && phonesMatch(item.phone, fromPhone));
+    if (doctor) {
+      doctor.whatsappLastInboundAt = new Date().toISOString();
+      saveStore();
+      await handleDoctorMessage(doctor, btn.id);
+      return;
+    }
+  }
+
   if (!patient) {
     const doctors = store.doctors.filter((item) => item.phone && phonesMatch(item.phone, fromPhone));
     if (doctors.length > 0) {
