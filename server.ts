@@ -17,6 +17,7 @@ import {
 } from './server/ai.ts';
 import { approveDietPlan, sendPlanForReview } from './server/planReview.ts';
 import { ensureWelcomeTemplate } from './server/templateSetup.ts';
+import { ensureWebhookSubscription } from './server/webhookSetup.ts';
 import { validateBody } from './server/nutritionMath.ts';
 import {
   adminLoginLimiter,
@@ -1518,6 +1519,8 @@ async function startServer(): Promise<void> {
   const HOST = process.env.HOST?.trim() || '127.0.0.1';
   app.listen(PORT, HOST, () => {
     console.log(`Nutriz by Grok server listening on http://${HOST}:${PORT}`);
+    // Meta verifies the callback by calling this server, so register only once it is listening.
+    setTimeout(() => void ensureWebhookSubscription(), 20_000);
   });
 }
 
