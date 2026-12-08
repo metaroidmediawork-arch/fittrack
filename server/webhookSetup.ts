@@ -68,3 +68,41 @@ export async function ensureWebhookSubscription(): Promise<void> {
     console.error('Webhook setup failed:', err instanceof Error ? err.message : err);
   }
 }
+
+const FITTRACK_WABA_ID = '1035522389402307';
+const BLOCKED_WABA_IDS = new Set(['1099378575953941', '109937857953941']);
+
+/** The WhatsApp Business Account must be subscribed to the app, or Meta sends no message webhooks. */
+export async function ensureWabaSubscribed(): Promise<void> {
+  const token = process.env.WHATSAPP_TOKEN?.trim();
+  const wabaId = process.env.WHATSAPP_WABA_ID?.trim() || FITTRACK_WABA_ID;
+  if (!token) return;
+  if (BLOCKED_WABA_IDS.has(wabaId)) {
+    console.error(`Refusing to subscribe WABA ${wabaId}: it is not the FitTrack account.`);
+    return;
+  }
+  const url = `https://graph.facebook.com/${GRAPH_VERSION}/${wabaId}/subscribed_apps`;
+  const headers = { Authorization: `Bearer ${token}` };
+  try {
+    const current = await fetch(url, { headers });
+    const listed = (await current.json()) as {
+      data?: Array<{ whatsapp_business_api_data?: { id?: string; name?: string } }>;
+      error?: { message?: string };
+    };
+    if (!current.ok) {
+      console.error(`WABA subscription lookup failed: ${listed.error?.message ?? current.status}`);
+      return;
+    }
+    const apps = (listed.data ?? []).map((a) => a.whatsapp_business_api_data?.name ?? a.whatsapp_business_api_data?.id);
+    console.log(`WABA ${wabaId} subscribed apps: ${apps.join(', ') || 'none'}`);
+    const subscribe = await fetch(url, { method: 'POST', headers });
+    const result = (await subscribe.json()) as { success?: boolean; error?: { message?: string } };
+    console.log(
+      subscribe.ok && result.success
+        ? `WABA ${wabaId} subscribed to this app (message webhooks on).`
+        : `WABA subscribe failed: ${result.error?.message ?? subscribe.status}`
+    );
+  } catch (err) {
+    console.error('WABA subscribe failed:', err instanceof Error ? err.message : err);
+  }
+}

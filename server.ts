@@ -17,7 +17,7 @@ import {
 } from './server/ai.ts';
 import { approveDietPlan, sendPlanForReview } from './server/planReview.ts';
 import { ensureWelcomeTemplate } from './server/templateSetup.ts';
-import { ensureWebhookSubscription } from './server/webhookSetup.ts';
+import { ensureWabaSubscribed, ensureWebhookSubscription } from './server/webhookSetup.ts';
 import { validateBody } from './server/nutritionMath.ts';
 import {
   adminLoginLimiter,
@@ -1440,6 +1440,7 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/webhooks/whatsapp', async (req, res) => {
+    console.log(`Webhook POST received (${req.headers['content-length'] ?? '?'} bytes)`);
     // C2: sirf Meta ka signed payload hi accept karo. Verify fail = reject.
     const rawBody = (req as express.Request & { rawBody?: Buffer }).rawBody;
     const signature = req.headers['x-hub-signature-256'];
@@ -1681,7 +1682,9 @@ async function startServer(): Promise<void> {
   app.listen(PORT, HOST, () => {
     console.log(`Nutriz by Grok server listening on http://${HOST}:${PORT}`);
     // Meta verifies the callback by calling this server, so register only once it is listening.
-    setTimeout(() => void ensureWebhookSubscription(), 20_000);
+    setTimeout(() => {
+      void ensureWebhookSubscription().then(() => ensureWabaSubscribed());
+    }, 20_000);
   });
 }
 
