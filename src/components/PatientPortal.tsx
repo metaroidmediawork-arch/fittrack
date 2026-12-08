@@ -257,7 +257,7 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
               {plan?.status === 'approved'
                 ? 'Plan Active'
                 : plan?.status === 'pending_approval'
-                  ? 'Awaiting Doctor Approval'
+                  ? 'Awaiting Dietician Approval'
                   : 'Plan Generating'}
             </span>
           </div>
@@ -636,7 +636,7 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
                 >
                   {plan.status === 'approved'
                     ? `Approved by ${doctorName}`
-                    : 'Awaiting Doctor Approval'}
+                    : 'Awaiting Dietician Approval'}
                 </span>
               </div>
 
@@ -692,7 +692,7 @@ export const PatientPortal: React.FC<PatientPortalProps> = ({
                   ))}
                 </div>
                 <div className="border border-slate-200 rounded-lg p-4 space-y-2">
-                  <div className="text-xs font-semibold text-slate-900">Foods to Avoid & Doctor Notes</div>
+                  <div className="text-xs font-semibold text-slate-900">Foods to Avoid & Dietician Notes</div>
                   <div className="text-xs text-slate-600">
                     <strong>Avoid:</strong> {plan.avoidList.join(', ') || 'Refined sugar, deep-fried snacks'}
                   </div>

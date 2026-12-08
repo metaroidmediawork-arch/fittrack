@@ -15,7 +15,7 @@ import {
   generateMonthlyDietPlan,
   generateWhatsAppDietGuidance,
 } from './server/ai.ts';
-import { deriveRestrictions, findPlanConflicts } from './server/dietSafety.ts';
+import { approveDietPlan, sendPlanForReview } from './server/planReview.ts';
 import { validateBody } from './server/nutritionMath.ts';
 import {
   adminLoginLimiter,
@@ -637,6 +637,7 @@ async function startServer(): Promise<void> {
       const plan = await generateMonthlyDietPlan(patient, doctor.doctorName, doctor.clinicName);
       patient.dietPlan = plan;
       saveStore();
+      await sendPlanForReview(patient, doctor);
     } catch (err) {
       aiError = err instanceof Error ? err.message : 'Failed to generate AI diet plan.';
     }
@@ -661,6 +662,7 @@ async function startServer(): Promise<void> {
         const plan = await generateMonthlyDietPlan(patient, doctor.doctorName, doctor.clinicName);
         patient.dietPlan = plan;
         saveStore();
+        await sendPlanForReview(patient, doctor);
         res.json({ patient });
       } catch (err) {
         const message = err instanceof Error ? err.message : 'AI plan generation failed.';
@@ -710,16 +712,15 @@ async function startServer(): Promise<void> {
       }
       const doctor = store.doctors.find((d) => d.id === req.auth!.doctorId)!;
 
-      // C1 safety net: plan patient ki allergy/diet se conflict to nahi karta?
-      // Conflict ho aur doctor ne explicitly acknowledge na kiya ho to approve mat karo.
-      const restrictions = deriveRestrictions(patient);
-      const conflicts = findPlanConflicts(patient.dietPlan, restrictions);
-      const acknowledged = req.body?.acknowledgeConflicts === true;
-      if (conflicts.length > 0 && !acknowledged) {
+      const outcome = await approveDietPlan(patient, doctor, {
+        acknowledgeConflicts: req.body?.acknowledgeConflicts === true,
+        doctorNotes: typeof req.body?.doctorNotes === 'string' ? req.body.doctorNotes : undefined,
+      });
+      if (!outcome.ok) {
         res.status(409).json({
           error:
             'Diet plan patient ki restrictions se conflict karta hai. Items edit karo, ya jaan-boojh ke approve karne ke liye acknowledgeConflicts: true bhejo.',
-          conflicts: conflicts.map((c) => ({
+          conflicts: outcome.conflicts.map((c) => ({
             restriction: c.restrictionLabel,
             location: c.location,
             item: c.item,
@@ -728,28 +729,6 @@ async function startServer(): Promise<void> {
         });
         return;
       }
-
-      if (typeof req.body?.doctorNotes === 'string') {
-        patient.dietPlan.doctorNotes = req.body.doctorNotes;
-      }
-      if (conflicts.length > 0 && acknowledged) {
-        patient.dietPlan.doctorNotes =
-          `${patient.dietPlan.doctorNotes ? patient.dietPlan.doctorNotes + ' ' : ''}` +
-          `[Doctor acknowledged ${conflicts.length} restriction conflict(s) at approval.]`;
-      }
-
-      patient.dietPlan.status = 'approved';
-      patient.dietPlan.approvedAt = new Date().toISOString();
-      ensureTodayMealLogs(patient);
-      saveStore();
-
-      await dispatchWhatsAppMessage({
-        patient,
-        sender: 'system',
-        category: 'plan_approved',
-        text: buildPlanApprovedText({ patient, doctor }),
-        quickActions: [],
-      });
 
       res.json({ patient });
     }

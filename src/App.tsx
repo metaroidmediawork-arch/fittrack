@@ -16,7 +16,7 @@ import type { DoctorAccount, PatientRecord } from './types.ts';
 type WorkspaceView = 'home' | 'admin' | 'doctor' | 'patient' | 'whatsapp' | 'flow';
 
 const NAV: { id: Exclude<WorkspaceView, 'home'>; label: string }[] = [
-  { id: 'doctor', label: 'Doctor' },
+  { id: 'doctor', label: 'Dietician' },
   { id: 'patient', label: 'Patient' },
   { id: 'whatsapp', label: 'WhatsApp' },
   { id: 'admin', label: 'Grok Admin' },
@@ -147,7 +147,7 @@ export default function App() {
                     onClick={() => goNav('doctor')}
                     className="hidden sm:inline h-8 px-3 text-sm text-ink-soft hover:text-ink"
                   >
-                    Doctor sign in
+                    Dietician sign in
                   </button>
                 )}
                 <button
@@ -263,14 +263,14 @@ function Home({
             The clinic chart for every meal.
           </h1>
           <p className="mt-5 max-w-[36rem] text-[19px] leading-7 text-ink-soft">
-            A doctor approves the month. WhatsApp reminds the patient an hour before each meal.
+            A dietician approves the month. WhatsApp reminds the patient an hour before each meal.
             A photo is what marks it done.
           </p>
 
           <div className="shelf mt-10" aria-label="Choose a role">
             <RoleTile
               icon={<Stethoscope size={22} strokeWidth={1.5} aria-hidden="true" />}
-              title="Doctor"
+              title="Dietician"
               detail="Clinic id and password"
               action="Sign in"
               tone="lake"
@@ -287,7 +287,7 @@ function Home({
             <RoleTile
               icon={<Shield size={22} strokeWidth={1.5} aria-hidden="true" />}
               title="Grok Admin"
-              detail="Clinic licenses and doctor passwords"
+              detail="Clinic licenses and dietician passwords"
               action="Open"
               tone="peri"
               onClick={() => onOpen('admin')}

@@ -1,6 +1,7 @@
 import { generateWhatsAppDietGuidance } from './ai.ts';
 import { findMealLogForPhoto, submitMealPhoto } from './mealPhoto.ts';
 import { handleMealAnswer, parseMealAnswer } from './mealReplies.ts';
+import { handleDoctorMessage } from './planReview.ts';
 import { getStore, saveStore } from './store.ts';
 import {
   dispatchWhatsAppMessage,
@@ -113,8 +114,10 @@ async function handleOneMessage(incoming: Record<string, unknown>): Promise<void
       for (const doctor of doctors) doctor.whatsappLastInboundAt = at;
       saveStore();
       console.log(
-        `WhatsApp message from doctor ${doctors.map((d) => d.doctorCode).join(', ')} recorded (24-hour window open).`
+        `WhatsApp message from dietician ${doctors.map((d) => d.doctorCode).join(', ')} recorded (24-hour window open).`
       );
+      const button = readButtonReply(incoming);
+      await handleDoctorMessage(doctors[0], button ? button.id : null);
       return;
     }
     console.warn(

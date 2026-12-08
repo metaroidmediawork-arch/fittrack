@@ -322,15 +322,15 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
   if (!doctorToken || !doctorProfile) {
     return (
       <AuthSplit
-        kicker="Doctor"
+        kicker="Dietician"
         title="Sign in"
         titleId="doctor-sign-in"
-        lede="Use the doctor id and password from Grok Admin."
+        lede="Use the dietician id and password from Grok Admin."
       >
         <form onSubmit={handleDoctorLogin} className="space-y-4" aria-labelledby="doctor-sign-in">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="doctor-code" className="text-[13px] text-ink-soft">
-              Doctor id
+              Dietician id
             </label>
             <input
               id="doctor-code"
@@ -882,7 +882,7 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
                             ) : (
                               <>
                                 <AlertCircle className="w-4 h-4 text-amber-600" />
-                                <span>Pending Doctor Approval</span>
+                                <span>Pending Dietician Approval</span>
                               </>
                             )}
                           </div>
@@ -1035,7 +1035,7 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
                         </div>
                       </div>
 
-                      {/* 4-Week Monthly Rotation + Doctor Notes */}
+                      {/* 4-Week Monthly Rotation + Dietician Notes */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="border border-slate-200 rounded-lg p-4 space-y-2.5">
                           <h4 className="text-xs font-semibold text-slate-900">
@@ -1055,7 +1055,7 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
 
                         <div className="border border-slate-200 rounded-lg p-4 space-y-2.5">
                           <label className="block text-xs font-semibold text-slate-900">
-                            Doctor Clinical Notes (Included on Plan)
+                            Dietician Clinical Notes (Included on Plan)
                           </label>
                           <textarea
                             rows={4}

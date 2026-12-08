@@ -8,31 +8,31 @@ interface WorkflowGuideProps {
 const FLOW_STEPS = [
   {
     index: '01.',
-    title: 'Grok Admin Provisions Clinics & Doctors',
+    title: 'Grok Admin Provisions Clinics & Dieticians',
     detail:
-      'Grok adds clinics purchasing the FitTrack software and generates a unique Doctor ID and Password for each doctor.',
+      'Grok adds clinics purchasing the FitTrack software and generates a unique Dietician ID and Password for each dietician.',
     actionLabel: 'Open Grok Admin',
     target: 'admin' as const,
   },
   {
     index: '02.',
-    title: 'Doctor Logs In & Adds Patient + Monthly Package',
+    title: 'Dietician Logs In & Adds Patient + Monthly Package',
     detail:
-      'Using their ID & password, the doctor logs in, adds the patient, selects their 30-day monthly package, and enters clinical requirements.',
-    actionLabel: 'Open Doctor Portal',
+      'Using their ID & password, the dietician logs in, adds the patient, selects their 30-day monthly package, and enters clinical requirements.',
+    actionLabel: 'Open Dietician Portal',
     target: 'doctor' as const,
   },
   {
     index: '03.',
     title: 'WhatsApp Connect + Automatic AI Monthly Diet Plan',
     detail:
-      'Patient immediately gets a WhatsApp message ("You are connected with FitTrack"). Gemini AI generates a 30-day diet plan and sends it to the doctor for approval.',
+      'Patient immediately gets a WhatsApp message ("You are connected with FitTrack"). Gemini AI generates a 30-day diet plan and sends it to the dietician for approval.',
     actionLabel: 'Review Pending Plans',
     target: 'doctor' as const,
   },
   {
     index: '04.',
-    title: 'Doctor Approval Arms 1-Hour Pre-Meal & Water Reminders',
+    title: 'Dietician Approval Arms 1-Hour Pre-Meal & Water Reminders',
     detail:
       'Once approved, FitTrack dispatches the monthly plan to WhatsApp and triggers automated reminders 1 hour before every scheduled meal plus hydration alerts.',
     actionLabel: 'Open WhatsApp Companion',
@@ -56,7 +56,7 @@ export const WorkflowGuide: React.FC<WorkflowGuideProps> = ({ onNavigate }) => {
           How a month runs
         </h1>
         <p className="text-base text-ink-soft max-w-2xl">
-          Grok issues the doctor login. The doctor adds the patient. The plan waits for approval.
+          Grok issues the dietician login. The dietician adds the patient. The plan waits for approval.
           WhatsApp reminds an hour before each meal. A photo is what marks the meal done.
         </p>
       </div>

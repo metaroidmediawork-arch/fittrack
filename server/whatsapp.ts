@@ -128,7 +128,7 @@ export function templateNameFor(kind: WhatsAppTemplateKind): string {
   return process.env[TEMPLATE_ENV[kind]]?.trim() || TEMPLATE_DEFAULTS[kind] || '';
 }
 
-function hasRecentInbound(timestamps: (string | undefined)[], nowMs: number): boolean {
+export function hasRecentInbound(timestamps: (string | undefined)[], nowMs: number): boolean {
   const cutoff = nowMs - SERVICE_WINDOW_MS;
   return timestamps.some((ts) => {
     if (!ts) return false;
@@ -260,7 +260,7 @@ async function sendTemplateWithFallback(
   };
 }
 
-async function deliverOutbound(params: {
+export async function deliverOutbound(params: {
   phone: string;
   /** True when the recipient messaged us in the last 24 hours. */
   windowOpen: boolean;

@@ -378,8 +378,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         titleId="admin-sign-in"
         lede={
           authMode === 'claim_required'
-            ? 'This password opens clinic licenses and doctor accounts.'
-            : 'Clinic licenses and doctor accounts.'
+            ? 'This password opens clinic licenses and dietician accounts.'
+            : 'Clinic licenses and dietician accounts.'
         }
       >
         {authMode === 'loading' ? (
@@ -485,7 +485,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             Clinics
           </h1>
           <p className="text-sm text-ink-soft mt-1">
-            Add a clinic, then issue the doctor id and password.
+            Add a clinic, then issue the dietician id and password.
           </p>
         </div>
         <button
@@ -493,7 +493,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <UserPlus className="w-4 h-4" />
-          {showAddForm ? 'Close Form' : 'Add Clinic / Doctor'}
+          {showAddForm ? 'Close Form' : 'Add Clinic / Dietician'}
         </button>
       </div>
 
@@ -530,10 +530,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="space-y-1">
             <div className="text-sm font-semibold text-emerald-950">
-              Doctor Credentials Ready — {lastIssuedCredentials.clinicName}
+              Dietician Credentials Ready — {lastIssuedCredentials.clinicName}
             </div>
             <div className="text-xs text-emerald-900 font-mono">
-              Doctor: {lastIssuedCredentials.doctorName} · ID: {lastIssuedCredentials.doctorCode} ·
+              Dietician: {lastIssuedCredentials.doctorName} · ID: {lastIssuedCredentials.doctorCode} ·
               Password: {lastIssuedCredentials.password}
             </div>
           </div>
@@ -541,7 +541,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <button
               onClick={() =>
                 handleCopyCredentials(
-                  `FitTrack Doctor Login\nClinic: ${lastIssuedCredentials.clinicName}\nDoctor ID: ${lastIssuedCredentials.doctorCode}\nPassword: ${lastIssuedCredentials.password}`,
+                  `FitTrack Dietician Login\nClinic: ${lastIssuedCredentials.clinicName}\nDoctor ID: ${lastIssuedCredentials.doctorCode}\nPassword: ${lastIssuedCredentials.password}`,
                   'handoff'
                 )
               }
@@ -554,13 +554,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               onClick={() => onSwitchToDoctorLogin(lastIssuedCredentials.doctorCode)}
               className="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium rounded-lg transition-colors whitespace-nowrap"
             >
-              Test Doctor Login
+              Test Dietician Login
             </button>
           </div>
         </div>
       )}
 
-      {/* Add Clinic / Doctor Form */}
+      {/* Add Clinic / Dietician Form */}
       {showAddForm && (
         <form
           onSubmit={handleCreateDoctor}
@@ -569,10 +569,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <div className="flex items-center justify-between border-b border-slate-200 pb-4">
             <div>
               <h2 className="text-base font-semibold text-slate-900">
-                Onboard New Clinic & Provision Doctor Login
+                Onboard New Clinic & Provision Dietician Login
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Assign a unique Doctor ID and Password so the doctor can log in and add patients.
+                Assign a unique Dietician ID and Password so the dietician can log in and add patients.
               </p>
             </div>
           </div>
@@ -590,12 +590,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Doctor Full Name *</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Dietician Full Name *</label>
               <input
                 type="text"
                 value={doctorName}
                 onChange={(e) => setDoctorName(e.target.value)}
-                placeholder="e.g., Dr. Priya Sharma"
+                placeholder="e.g., Priya Sharma"
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
                 required
               />
@@ -619,7 +619,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Doctor Contact Phone</label>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Dietician Contact Phone</label>
               <input
                 type="text"
                 value={phone}
@@ -655,7 +655,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Doctor Login ID *
+                Dietician Login ID *
               </label>
               <input
                 type="text"
@@ -668,7 +668,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">
-                Doctor Password *
+                Dietician Password *
               </label>
               <input
                 type="text"
@@ -701,7 +701,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-60"
             >
               <Plus className="w-4 h-4" />
-              {creatingDoctor ? 'Provisioning…' : 'Create Clinic & Issue Doctor ID'}
+              {creatingDoctor ? 'Provisioning…' : 'Create Clinic & Issue Dietician ID'}
             </button>
           </div>
         </form>
@@ -753,7 +753,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               onClick={() => setShowAddForm(true)}
               className="px-4 py-2 bg-teal-700 text-white text-xs font-medium rounded-lg hover:bg-teal-800"
             >
-              Add First Clinic / Doctor
+              Add First Clinic / Dietician
             </button>
           </div>
         ) : (
@@ -761,8 +761,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-                  <th className="py-3 px-4">Clinic & Doctor</th>
-                  <th className="py-3 px-4">Doctor ID</th>
+                  <th className="py-3 px-4">Clinic & Dietician</th>
+                  <th className="py-3 px-4">Dietician ID</th>
                   <th className="py-3 px-4">License Tier</th>
                   <th className="py-3 px-4 text-right">Monthly Fee</th>
                   <th className="py-3 px-4 text-right">Patients</th>
@@ -818,7 +818,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           onClick={() => onSwitchToDoctorLogin(doc.doctorCode)}
                           className="text-xs font-medium text-teal-700 hover:text-teal-900 whitespace-nowrap"
                         >
-                          Doctor Login
+                          Dietician Login
                         </button>
                         <span className="text-slate-300">·</span>
                         <button
