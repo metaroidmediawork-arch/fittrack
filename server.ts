@@ -1275,7 +1275,7 @@ async function startServer(): Promise<void> {
     const challenge = req.query['hub.challenge'];
     const expectedToken = process.env.WHATSAPP_VERIFY_TOKEN?.trim();
 
-    if (mode === 'subscribe' && expectedToken && token === expectedToken) {
+    if (mode === 'subscribe' && expectedToken && typeof token === 'string' && token.trim() === expectedToken) {
       res.status(200).send(challenge);
       return;
     }
