@@ -1463,11 +1463,12 @@ async function startServer(): Promise<void> {
         'WHATSAPP_APP_SECRET set nahi — webhook signature verify nahi ho rahi. Production me yeh zaroor set karo.'
       );
     }
-    try {
-      await handleInboundWhatsAppPayload(req.body);
-    } catch (err) {
+    const work = handleInboundWhatsAppPayload(req.body).catch((err) => {
       console.error('WhatsApp webhook error:', err);
-    }
+    });
+    inFlightWebhooks.add(work);
+    await work;
+    inFlightWebhooks.delete(work);
     res.sendStatus(200);
   });
 
@@ -1696,8 +1697,17 @@ async function startServer(): Promise<void> {
   });
 }
 
+/** Patient messages still being answered. A deploy waits for them so no reply is lost mid-restart. */
+const inFlightWebhooks = new Set<Promise<void>>();
+const SHUTDOWN_GRACE_MS = 25_000;
+
 process.on('SIGTERM', () => {
-  flushStore().finally(() => process.exit(0));
+  const pending = [...inFlightWebhooks];
+  if (pending.length > 0) console.log(`Shutdown: finishing ${pending.length} WhatsApp message(s) first.`);
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, SHUTDOWN_GRACE_MS));
+  Promise.race([Promise.allSettled(pending), timeout])
+    .then(() => flushStore())
+    .finally(() => process.exit(0));
 });
 
 startServer().catch((err) => {
