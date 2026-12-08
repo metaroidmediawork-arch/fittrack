@@ -465,6 +465,39 @@ async function startServer(): Promise<void> {
     });
   });
 
+  // Test WhatsApp to every patient, using the approved welcome template (works outside the 24-hour window).
+  app.post('/api/admin/patients/whatsapp-test', requireAdmin, async (_req, res) => {
+    const store = getStore();
+    let sent = 0;
+    const failed: Array<{ patientCode: string; error: string }> = [];
+    for (const patient of store.patients) {
+      const doctor = store.doctors.find((d) => d.id === patient.doctorId);
+      if (!doctor) continue;
+      const message = await dispatchWhatsAppMessage({
+        patient,
+        sender: 'system',
+        category: 'onboarding',
+        text: buildPatientWelcomeText({ patient, doctor }),
+        template: {
+          kind: 'welcome',
+          bodyParameters: [
+            patient.fullName,
+            doctor.clinicName,
+            doctor.doctorName,
+            `${patient.packageName} (Rs ${patient.packagePriceInr}/month)`,
+            patient.patientCode,
+          ],
+        },
+      });
+      if (message.deliveryChannel === 'meta_error') {
+        failed.push({ patientCode: patient.patientCode, error: message.deliveryError ?? 'failed' });
+      } else {
+        sent++;
+      }
+    }
+    res.json({ total: store.patients.length, sent, failed });
+  });
+
   app.get('/api/admin/bot-config', requireAdmin, (_req, res) => {
     const store = getStore();
     const recentDeliveryIssues = store.whatsappMessages

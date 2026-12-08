@@ -346,6 +346,30 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     }
   };
 
+  const [testSending, setTestSending] = useState(false);
+  const [testNotice, setTestNotice] = useState<string | null>(null);
+
+  const handleSendTestToAllPatients = async () => {
+    if (!adminToken) return;
+    if (!window.confirm('Saare patients ko WhatsApp test (welcome) message bhejna hai?')) return;
+    setTestSending(true);
+    setTestNotice(null);
+    try {
+      const res = await apiRequest<{ total: number; sent: number; failed: Array<{ patientCode: string; error: string }> }>(
+        '/api/admin/patients/whatsapp-test',
+        { method: 'POST', token: adminToken }
+      );
+      const failText = res.failed.length
+        ? ` | Failed: ${res.failed.map((f) => `${f.patientCode} (${f.error.slice(0, 80)})`).join(', ')}`
+        : '';
+      setTestNotice(`Sent ${res.sent} of ${res.total}${failText}`);
+    } catch (err) {
+      setTestNotice(err instanceof Error ? err.message : 'Test message failed');
+    } finally {
+      setTestSending(false);
+    }
+  };
+
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adminToken || !resetTarget) return;
@@ -487,7 +511,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <p className="text-sm text-ink-soft mt-1">
             Add a clinic, then issue the dietician id and password.
           </p>
+          {testNotice && <p className="text-sm text-teal-800 mt-2 break-words">{testNotice}</p>}
         </div>
+        <button
+          onClick={handleSendTestToAllPatients}
+          disabled={testSending}
+          className="inline-flex items-center gap-2 px-4 py-2.5 border border-teal-700 text-teal-800 hover:bg-teal-50 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+        >
+          {testSending ? 'Sending…' : 'Test WhatsApp to all patients'}
+        </button>
         <button
           onClick={() => setShowAddForm((prev) => !prev)}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0"
