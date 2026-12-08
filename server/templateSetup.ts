@@ -29,10 +29,41 @@ export function buildWelcomeTemplateRequest(name: string, language: string): unk
   };
 }
 
+export const PLAN_REVIEW_TEMPLATE_BODY =
+  'New diet plan ready for your review. Patient: {{1}} ({{2}}). Plan: {{3}}. ' +
+  'Daily target: {{4}} kcal. Please approve it, or tap Edit to change it in the Nutriz panel.';
+
+const PLAN_REVIEW_EXAMPLE = ['Rahul', 'FT-P-1001', 'Weight Loss Plan', '1600'];
+
+export function buildPlanReviewTemplateRequest(name: string, language: string): unknown {
+  return {
+    name,
+    language,
+    category: 'UTILITY',
+    components: [
+      { type: 'BODY', text: PLAN_REVIEW_TEMPLATE_BODY, example: { body_text: [PLAN_REVIEW_EXAMPLE] } },
+      {
+        type: 'BUTTONS',
+        buttons: [
+          { type: 'QUICK_REPLY', text: 'Approve' },
+          { type: 'QUICK_REPLY', text: 'Not approved / Edit' },
+        ],
+      },
+    ],
+  };
+}
+
 export async function ensureWelcomeTemplate(): Promise<void> {
+  await ensureTemplate(templateNameFor('welcome'), buildWelcomeTemplateRequest);
+  await ensureTemplate(templateNameFor('plan_review'), buildPlanReviewTemplateRequest);
+}
+
+async function ensureTemplate(
+  name: string,
+  build: (name: string, language: string) => unknown
+): Promise<void> {
   const token = process.env.WHATSAPP_TOKEN?.trim();
   const wabaId = process.env.WHATSAPP_WABA_ID?.trim() || FITTRACK_WABA_ID;
-  const name = templateNameFor('welcome');
   const language = process.env.WHATSAPP_TEMPLATE_LANGUAGE?.trim() || 'en';
   if (!token || !name) return;
   if (BLOCKED_WABA_IDS.has(wabaId)) {
@@ -45,25 +76,25 @@ export async function ensureWelcomeTemplate(): Promise<void> {
     const existing = await fetch(`${base}?name=${encodeURIComponent(name)}&fields=name,status,language`, { headers });
     const listed = (await existing.json()) as { data?: Array<{ name: string; status: string; language: string }>; error?: { message?: string } };
     if (!existing.ok) {
-      console.error(`Welcome template lookup failed: ${listed.error?.message ?? existing.status}`);
+      console.error(`Template ${name} lookup failed: ${listed.error?.message ?? existing.status}`);
       return;
     }
     const match = listed.data?.find((t) => t.name === name && t.language === language);
     if (match) {
-      console.log(`Welcome template ${name} (${language}) status: ${match.status}`);
+      console.log(`Template ${name} (${language}) status: ${match.status}`);
       return;
     }
     const created = await fetch(base, {
       method: 'POST',
       headers,
-      body: JSON.stringify(buildWelcomeTemplateRequest(name, language)),
+      body: JSON.stringify(build(name, language)),
     });
     const result = (await created.json()) as { id?: string; status?: string; error?: { message?: string; error_user_msg?: string } };
     if (!created.ok) {
-      console.error(`Welcome template create failed: ${result.error?.error_user_msg ?? result.error?.message ?? created.status}`);
+      console.error(`Template ${name} create failed: ${result.error?.error_user_msg ?? result.error?.message ?? created.status}`);
       return;
     }
-    console.log(`Welcome template ${name} created, status: ${result.status ?? 'PENDING'}`);
+    console.log(`Template ${name} created, status: ${result.status ?? 'PENDING'}`);
   } catch (err) {
     console.error('Welcome template setup failed:', err instanceof Error ? err.message : err);
   }

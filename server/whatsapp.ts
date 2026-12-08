@@ -72,7 +72,8 @@ export type WhatsAppTemplateKind =
   | 'meal_reminder_v2'
   | 'nudge'
   | 'water'
-  | 'doctor_welcome';
+  | 'doctor_welcome'
+  | 'plan_review';
 
 export interface WhatsAppTemplateSend {
   kind: WhatsAppTemplateKind;
@@ -105,11 +106,13 @@ const TEMPLATE_ENV: Record<WhatsAppTemplateKind, string> = {
   nudge: 'WHATSAPP_TEMPLATE_NUDGE',
   water: 'WHATSAPP_TEMPLATE_WATER',
   doctor_welcome: 'WHATSAPP_TEMPLATE_DOCTOR_WELCOME',
+  plan_review: 'WHATSAPP_TEMPLATE_PLAN_REVIEW',
 };
 
 /** Used when the env var is not set. Only the newer templates have defaults. */
 const TEMPLATE_DEFAULTS: Partial<Record<WhatsAppTemplateKind, string>> = {
   welcome: 'nutriz_patient_welcome',
+  plan_review: 'nutriz_plan_review',
   meal_reminder_v2: 'fittrack_meal_reminder_v2',
   doctor_welcome: 'fittrack_doctor_account_update',
 };

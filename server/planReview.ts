@@ -76,32 +76,34 @@ export function buildPlanReviewText(patient: PatientRecord): string {
 }
 
 async function sendOneReview(patient: PatientRecord, doctor: StoredDoctor): Promise<void> {
+  const plan = patient.dietPlan!;
   const result = await deliverOutbound({
     phone: doctor.phone,
-    windowOpen: true,
+    windowOpen: hasRecentInbound([doctor.whatsappLastInboundAt], Date.now()),
     text: buildPlanReviewText(patient),
     buttons: [
       { id: `${APPROVE_PREFIX}${patient.id}`, title: 'Approve ✅' },
       { id: `${EDIT_PREFIX}${patient.id}`, title: 'Not approved / Edit' },
     ],
+    // Outside the 24-hour window Meta only allows an approved template; its buttons carry the same ids.
+    template: {
+      kind: 'plan_review',
+      bodyParameters: [patient.fullName, patient.patientCode, plan.planTitle, String(plan.dailyCaloriesTarget)],
+      quickReplyPayloads: [`${APPROVE_PREFIX}${patient.id}`, `${EDIT_PREFIX}${patient.id}`],
+    },
   });
   console.log(
     `Plan review WhatsApp for ${patient.patientCode} to ${doctor.doctorCode}: ${result.channel}` +
+      (result.templateName ? ` template=${result.templateName}` : '') +
       (result.error ? ` error=${result.error}` : '')
   );
 }
 
-/**
- * Sends the plan for review now if the dietician's 24-hour window is open.
- * Otherwise it waits: the next message from the dietician brings every pending plan.
- */
+/** Sends the plan to the dietician right after it is generated: inside the window with buttons, else as a template. */
 export async function sendPlanForReview(patient: PatientRecord, doctor: StoredDoctor): Promise<void> {
   if (!patient.dietPlan || patient.dietPlan.status !== 'pending_approval') return;
-  if (!doctor.phone) return;
-  if (!hasRecentInbound([doctor.whatsappLastInboundAt], Date.now())) {
-    console.log(
-      `Plan review for ${patient.patientCode} waits: ${doctor.doctorCode} has not messaged in 24 hours.`
-    );
+  if (!doctor.phone) {
+    console.log(`Plan review for ${patient.patientCode} skipped: ${doctor.doctorCode} has no WhatsApp number.`);
     return;
   }
   await sendOneReview(patient, doctor);
