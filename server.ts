@@ -745,6 +745,40 @@ async function startServer(): Promise<void> {
     }
   );
 
+  // Dietician edits a patient's name or WhatsApp number.
+  app.patch('/api/doctor/patients/:patientId', requireDoctor, (req: AuthenticatedRequest, res) => {
+    const store = getStore();
+    const patient = store.patients.find(
+      (p) => p.id === req.params.patientId && p.doctorId === req.auth!.doctorId
+    );
+    if (!patient) {
+      res.status(404).json({ error: 'Patient not found.' });
+      return;
+    }
+    const fullName = typeof req.body?.fullName === 'string' ? req.body.fullName.trim() : '';
+    const whatsappNumber = typeof req.body?.whatsappNumber === 'string' ? req.body.whatsappNumber.trim() : '';
+    if (whatsappNumber) {
+      const last10 = normalizePhoneDigits(whatsappNumber).slice(-10);
+      if (last10.length !== 10) {
+        res.status(400).json({ error: 'WhatsApp number me 10 digit hone chahiye.' });
+        return;
+      }
+      const clash = store.patients.find(
+        (p) => p.id !== patient.id && normalizePhoneDigits(p.whatsappNumber).slice(-10) === last10
+      );
+      if (clash) {
+        res.status(409).json({
+          error: `Yeh WhatsApp number pehle se patient ${clash.patientCode} (${clash.fullName}) ke saath hai.`,
+        });
+        return;
+      }
+      patient.whatsappNumber = whatsappNumber;
+    }
+    if (fullName) patient.fullName = fullName.slice(0, 120);
+    saveStore();
+    res.json({ patient });
+  });
+
   // Dietician removes one of their own patients (and that patient's chat history).
   app.delete('/api/doctor/patients/:patientId', requireDoctor, (req: AuthenticatedRequest, res) => {
     const store = getStore();

@@ -221,6 +221,29 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
     }
   };
 
+  const handleEditPatient = async () => {
+    if (!doctorToken || !selectedPatient) return;
+    const fullName = window.prompt('Patient ka naam', selectedPatient.fullName);
+    if (fullName === null) return;
+    const whatsappNumber = window.prompt('WhatsApp number', selectedPatient.whatsappNumber);
+    if (whatsappNumber === null) return;
+    setPlanActionBusy(true);
+    setPlanFeedback(null);
+    try {
+      await apiRequest(`/api/doctor/patients/${selectedPatient.id}`, {
+        method: 'PATCH',
+        token: doctorToken,
+        body: { fullName, whatsappNumber },
+      });
+      await fetchDoctorData(doctorToken);
+      setPlanFeedback('Patient details updated.');
+    } catch (err) {
+      setPlanFeedback(err instanceof Error ? err.message : 'Patient update failed.');
+    } finally {
+      setPlanActionBusy(false);
+    }
+  };
+
   const handleDeletePatient = async () => {
     if (!doctorToken || !selectedPatient) return;
     if (!window.confirm(`${selectedPatient.fullName} (${selectedPatient.patientCode}) ko hamesha ke liye delete karna hai?`)) return;
@@ -850,6 +873,13 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
                         <MessageSquare className="w-3.5 h-3.5" />
                         Open Patient WhatsApp
                         <ExternalLink className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={handleEditPatient}
+                        disabled={planActionBusy}
+                        className="inline-flex items-center h-10 px-4 border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium rounded-full whitespace-nowrap disabled:opacity-60"
+                      >
+                        Edit patient
                       </button>
                       <button
                         onClick={handleDeletePatient}
