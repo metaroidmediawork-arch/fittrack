@@ -109,6 +109,7 @@ const TEMPLATE_ENV: Record<WhatsAppTemplateKind, string> = {
 
 /** Used when the env var is not set. Only the newer templates have defaults. */
 const TEMPLATE_DEFAULTS: Partial<Record<WhatsAppTemplateKind, string>> = {
+  welcome: 'fittrack_patient_welcome',
   meal_reminder_v2: 'fittrack_meal_reminder_v2',
   doctor_welcome: 'fittrack_doctor_account_update',
 };

@@ -16,6 +16,7 @@ import {
   generateWhatsAppDietGuidance,
 } from './server/ai.ts';
 import { approveDietPlan, sendPlanForReview } from './server/planReview.ts';
+import { ensureWelcomeTemplate } from './server/templateSetup.ts';
 import { validateBody } from './server/nutritionMath.ts';
 import {
   adminLoginLimiter,
@@ -78,6 +79,7 @@ function getEnvAdminPasscode(): string | null {
 
 async function startServer(): Promise<void> {
   await initStore();
+  void ensureWelcomeTemplate();
   const app = express();
   // Tunnel/proxy ke peeche asli client IP padhne ke liye (rate-limit sahi kaam kare).
   app.set('trust proxy', true);
