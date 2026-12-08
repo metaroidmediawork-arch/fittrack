@@ -106,3 +106,27 @@ export async function ensureWabaSubscribed(): Promise<void> {
     console.error('WABA subscribe failed:', err instanceof Error ? err.message : err);
   }
 }
+
+/** Read-only: logs where Meta sends this phone number's and WABA's webhooks (overrides win over the app URL). */
+export async function logWebhookRouting(): Promise<void> {
+  const token = process.env.WHATSAPP_TOKEN?.trim();
+  const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const wabaId = process.env.WHATSAPP_WABA_ID?.trim() || FITTRACK_WABA_ID;
+  if (!token || !phoneId) return;
+  const headers = { Authorization: `Bearer ${token}` };
+  try {
+    const phone = await fetch(
+      `https://graph.facebook.com/${GRAPH_VERSION}/${phoneId}?fields=display_phone_number,webhook_configuration`,
+      { headers }
+    );
+    console.log(`Phone ${phoneId} webhook routing: ${JSON.stringify(await phone.json()).slice(0, 400)}`);
+    const apps = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${wabaId}/subscribed_apps`, { headers });
+    const data = (await apps.json()) as { data?: Array<Record<string, unknown>> };
+    for (const app of data.data ?? []) {
+      const info = app.whatsapp_business_api_data as { name?: string } | undefined;
+      console.log(`WABA app ${info?.name ?? '?'} override: ${String(app.override_callback_uri ?? 'none')}`);
+    }
+  } catch (err) {
+    console.error('Webhook routing check failed:', err instanceof Error ? err.message : err);
+  }
+}
