@@ -227,12 +227,22 @@ async function handleOneMessage(incoming: Record<string, unknown>): Promise<void
     const recent = getStore()
       .whatsappMessages.filter((message) => message.patientId === patient.id)
       .slice(-8);
-    const aiOut = await generateWhatsAppDietGuidance(patient, 'chat', text, recent);
+    let replyText: string;
+    try {
+      replyText = (await generateWhatsAppDietGuidance(patient, 'chat', text, recent)).replyText;
+    } catch (err) {
+      // Never leave the patient without an answer when the AI is busy.
+      console.error(`AI chat reply for ${patient.patientCode} failed:`, err instanceof Error ? err.message : err);
+      replyText =
+        `Thank you, ${patient.fullName.split(' ')[0]}. We have received your message. ` +
+        'Our nutrition assistant is busy right now and will reply shortly. ' +
+        'You can keep sending your meal photos here as usual.';
+    }
     await dispatchWhatsAppMessage({
       patient,
       sender: 'ai',
       category: 'chat',
-      text: aiOut.replyText,
+      text: replyText,
     });
     return;
   }
