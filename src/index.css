@@ -1,0 +1,243 @@
+@import "tailwindcss";
+
+/*
+  FitTrack visual system.
+  Baby-blue clinic surfaces, deep-blue type and actions, Apple Store–scale tiles.
+  Spacing and anti-slop checks adapted from unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+  https://github.com/heydamir/unslop
+  Direction also follows Anthropic frontend-design and Vercel Web Interface Guidelines.
+*/
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #f4fbfe;
+  --color-paper: #ffffff;
+  --color-raised: #e7f4fb;
+  --color-lake: #a7d8f5;
+  --color-sky: #89cff0;
+  --color-mint: #c9f3e4;
+  --color-foam: #c5efea;
+  --color-peri: #d9d6f5;
+  --color-ink: #0a3d66;
+  --color-ink-soft: #24577a;
+  --color-ink-faint: #3e6480;
+  --color-line: #d3e8f5;
+  --color-herb: #0a4f8c;
+  --color-herb-deep: #083e70;
+  --color-herb-wash: #d6eef9;
+
+  --color-slate-50: #f4fbfe;
+  --color-slate-100: #e7f4fb;
+  --color-slate-200: #d3e8f5;
+  --color-slate-300: #b7d7ee;
+  --color-slate-400: #3e6480;
+  --color-slate-500: #3e6480;
+  --color-slate-600: #24577a;
+  --color-slate-700: #1a4d70;
+  --color-slate-800: #0e3f66;
+  --color-slate-900: #0a3d66;
+  --color-slate-950: #072a48;
+
+  --color-teal-50: #e3f3fb;
+  --color-teal-100: #d6eef9;
+  --color-teal-600: #0a4f8c;
+  --color-teal-700: #0a4f8c;
+  --color-teal-800: #083e70;
+  --color-teal-900: #072a48;
+
+  --color-emerald-50: #e7f8f2;
+  --color-emerald-100: #c9f3e4;
+  --color-emerald-200: #b7ead8;
+  --color-emerald-300: #9adfc8;
+  --color-emerald-700: #0e5c62;
+  --color-emerald-800: #0c4e54;
+  --color-emerald-900: #0a4048;
+  --color-emerald-950: #08343a;
+
+  --color-sky-50: #f4fbfe;
+  --color-sky-100: #e7f4fb;
+  --color-sky-200: #d3e8f5;
+  --color-sky-600: #24577a;
+  --color-sky-700: #0a3d66;
+  --color-sky-900: #0a3d66;
+
+  --color-amber-50: #e8e6fa;
+  --color-amber-100: #ddd8f6;
+  --color-amber-200: #cfc8f2;
+  --color-amber-600: #2c3a7a;
+  --color-amber-700: #2c3a7a;
+  --color-amber-800: #24306b;
+  --color-amber-900: #24306b;
+
+  --color-red-50: #e8e4f8;
+  --color-red-200: #d4ccf0;
+  --color-red-700: #32286a;
+  --color-red-800: #2a215c;
+  --color-red-900: #2a215c;
+
+  --radius-lg: 12px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+
+  --shadow-sm: 0 8px 24px rgba(10, 61, 102, 0.06);
+  --shadow-xs: 0 2px 8px rgba(10, 61, 102, 0.05);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 17px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 180ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :focus-visible {
+    outline: 2px solid #0a4f8c !important;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: #a7d8f5;
+    color: #072a48;
+  }
+}
+
+@layer components {
+  .ft-time {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--color-ink);
+    letter-spacing: 0;
+  }
+
+  .ft-kicker {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-ink-soft);
+    letter-spacing: 0;
+  }
+
+  .ft-panel {
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 12px 40px rgba(10, 61, 102, 0.08);
+  }
+
+  .shelf {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px 2px 16px;
+    margin-inline: -2px;
+    scrollbar-width: thin;
+  }
+
+  .shelf > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+  }
+
+  .tile {
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 12px 36px rgba(10, 61, 102, 0.08);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+
+  .pill-done {
+    background: #c9f3e4;
+    color: #0e5c62;
+  }
+
+  .pill-wait {
+    background: #d7eef8;
+    color: #0a3d66;
+  }
+
+  .pill-miss {
+    background: #ddd8f6;
+    color: #32286a;
+  }
+
+  .adherence-ring {
+    width: 84px;
+    height: 84px;
+    border-radius: 999px;
+    background: conic-gradient(#0a4f8c var(--p), #c9f3e4 0);
+    display: grid;
+    place-items: center;
+  }
+
+  .adherence-ring span {
+    width: 62px;
+    height: 62px;
+    border-radius: 999px;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

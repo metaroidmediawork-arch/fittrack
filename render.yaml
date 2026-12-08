@@ -1,0 +1,32 @@
+# FitTrack by Grok — Render deploy config.
+# Render me "New + > Blueprint" -> yeh repo chuno. Secrets dashboard me daalna
+# (yahan nahi). Host pe HOST=0.0.0.0 zaroori hai warna platform route nahi kar payega.
+services:
+  - type: web
+    name: fittrack-by-grok
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: node server.ts
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      # Neeche wale dashboard me daalo (code me nahi):
+      - key: SESSION_SECRET
+        sync: false
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
