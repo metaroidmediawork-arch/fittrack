@@ -221,6 +221,20 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
     }
   };
 
+  const handleSendTestWhatsApp = async () => {
+    if (!doctorToken || !selectedPatient) return;
+    setPlanActionBusy(true);
+    setPlanFeedback(null);
+    try {
+      await apiRequest(`/api/doctor/patients/${selectedPatient.id}/whatsapp-test`, { method: 'POST', token: doctorToken });
+      setPlanFeedback(`WhatsApp message sent to ${selectedPatient.fullName}.`);
+    } catch (err) {
+      setPlanFeedback(err instanceof Error ? err.message : 'WhatsApp send failed.');
+    } finally {
+      setPlanActionBusy(false);
+    }
+  };
+
   const handleEditPatient = async () => {
     if (!doctorToken || !selectedPatient) return;
     const fullName = window.prompt('Patient ka naam', selectedPatient.fullName);
@@ -873,6 +887,13 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
                         <MessageSquare className="w-3.5 h-3.5" />
                         Open Patient WhatsApp
                         <ExternalLink className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={handleSendTestWhatsApp}
+                        disabled={planActionBusy}
+                        className="inline-flex items-center h-10 px-4 border border-teal-600 text-teal-800 hover:bg-teal-50 text-sm font-medium rounded-full whitespace-nowrap disabled:opacity-60"
+                      >
+                        Send WhatsApp
                       </button>
                       <button
                         onClick={handleEditPatient}

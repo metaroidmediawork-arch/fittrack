@@ -745,6 +745,40 @@ async function startServer(): Promise<void> {
     }
   );
 
+  // Dietician sends one patient a test WhatsApp (approved welcome template).
+  app.post('/api/doctor/patients/:patientId/whatsapp-test', requireDoctor, async (req: AuthenticatedRequest, res) => {
+    const store = getStore();
+    const patient = store.patients.find(
+      (p) => p.id === req.params.patientId && p.doctorId === req.auth!.doctorId
+    );
+    const doctor = store.doctors.find((d) => d.id === req.auth!.doctorId);
+    if (!patient || !doctor) {
+      res.status(404).json({ error: 'Patient not found.' });
+      return;
+    }
+    const message = await dispatchWhatsAppMessage({
+      patient,
+      sender: 'system',
+      category: 'onboarding',
+      text: buildPatientWelcomeText({ patient, doctor }),
+      template: {
+        kind: 'welcome',
+        bodyParameters: [
+          patient.fullName,
+          doctor.clinicName,
+          doctor.doctorName,
+          `${patient.packageName} (Rs ${patient.packagePriceInr}/month)`,
+          patient.patientCode,
+        ],
+      },
+    });
+    if (message.deliveryChannel === 'meta_error') {
+      res.status(502).json({ error: message.deliveryError ?? 'WhatsApp send failed.' });
+      return;
+    }
+    res.json({ sent: true, channel: message.deliveryChannel });
+  });
+
   // Dietician edits a patient's name or WhatsApp number.
   app.patch('/api/doctor/patients/:patientId', requireDoctor, (req: AuthenticatedRequest, res) => {
     const store = getStore();
