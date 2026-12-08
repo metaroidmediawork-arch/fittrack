@@ -745,6 +745,23 @@ async function startServer(): Promise<void> {
     }
   );
 
+  // Dietician removes one of their own patients (and that patient's chat history).
+  app.delete('/api/doctor/patients/:patientId', requireDoctor, (req: AuthenticatedRequest, res) => {
+    const store = getStore();
+    const index = store.patients.findIndex(
+      (p) => p.id === req.params.patientId && p.doctorId === req.auth!.doctorId
+    );
+    if (index === -1) {
+      res.status(404).json({ error: 'Patient not found.' });
+      return;
+    }
+    const [removed] = store.patients.splice(index, 1);
+    store.whatsappMessages = store.whatsappMessages.filter((m) => m.patientId !== removed.id);
+    saveStore();
+    console.log(`Patient ${removed.patientCode} deleted by ${req.auth!.doctorId}.`);
+    res.json({ deleted: removed.patientCode });
+  });
+
   app.put('/api/doctor/patients/:patientId/plan', requireDoctor, (req: AuthenticatedRequest, res) => {
     const store = getStore();
     const patient = store.patients.find(

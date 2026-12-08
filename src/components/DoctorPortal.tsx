@@ -221,6 +221,21 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
     }
   };
 
+  const handleDeletePatient = async () => {
+    if (!doctorToken || !selectedPatient) return;
+    if (!window.confirm(`${selectedPatient.fullName} (${selectedPatient.patientCode}) ko hamesha ke liye delete karna hai?`)) return;
+    setPlanActionBusy(true);
+    try {
+      await apiRequest(`/api/doctor/patients/${selectedPatient.id}`, { method: 'DELETE', token: doctorToken });
+      setSelectedPatientId(null);
+      await fetchDoctorData(doctorToken);
+    } catch (err) {
+      setPlanFeedback(err instanceof Error ? err.message : 'Patient delete failed.');
+    } finally {
+      setPlanActionBusy(false);
+    }
+  };
+
   const handleSaveEdits = async () => {
     if (!doctorToken || !selectedPatient || !editingMeals) return;
     setPlanActionBusy(true);
@@ -835,6 +850,13 @@ export const DoctorPortal: React.FC<DoctorPortalProps> = ({
                         <MessageSquare className="w-3.5 h-3.5" />
                         Open Patient WhatsApp
                         <ExternalLink className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={handleDeletePatient}
+                        disabled={planActionBusy}
+                        className="inline-flex items-center h-10 px-4 border border-red-300 text-red-700 hover:bg-red-50 text-sm font-medium rounded-full whitespace-nowrap disabled:opacity-60"
+                      >
+                        Delete patient
                       </button>
                     </div>
                   </div>
